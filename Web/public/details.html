@@ -1,0 +1,72 @@
+<!-- attendance.html -->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>Attendance Details</title>
+  <meta charset="UTF-8">
+  <script src="https://www.gstatic.com/firebasejs/5.5.5/firebase.js"></script>
+  <script>
+    // Firebase Configuration
+    var config = {
+      apiKey: "AIzaSyCaW9DYy5-7xTJFKvwQUpRqBmk43DBCFb8",
+      authDomain: "mqtt-585b9.firebaseapp.com",
+      databaseURL: "https://mqtt-585b9-default-rtdb.firebaseio.com",
+      projectId: "mqtt-585b9",
+      storageBucket: "mqtt-585b9.firebasestorage.app",
+      messagingSenderId: "730753776790",
+      appId: "1:730753776790:web:c30da009b0208d3c3016b7",
+      measurementId: "G-BN1RVBGE1Y"
+    };
+    firebase.initializeApp(config);
+  </script>
+  <link href="style.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css">
+</head>
+
+<body>
+  <div class="container mt-4">
+    <div class="card">
+      <div class="card-header">
+        <h4>Attendance Details</h4>
+      </div>
+      <div class="card-body">
+        <div id="attendanceDetails">
+          <p>Loading...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Get the user ID from the URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const userId = urlParams.get('id');
+
+    // Reference to Firebase database
+    const attendanceRef = firebase.database().ref(`/attendence/${userId}`);
+
+    // Listen for attendance data for the specific user
+    attendanceRef.on('value', (snapshot) => {
+      const data = snapshot.val();
+      const attendanceDetails = document.getElementById('attendanceDetails');
+
+      if (data) {
+        // Display the check-in and check-out times
+        const checkInTime = new Date(data.checkIn).toLocaleString();
+        const checkOutTime = data.checkOut ? new Date(data.checkOut).toLocaleString() : 'Not Checked Out Yet';
+        
+        attendanceDetails.innerHTML = `
+          <h5>User ID: ${userId}</h5>
+          <p><strong>Check-In Time:</strong> ${checkInTime}</p>
+          <p><strong>Check-Out Time:</strong> ${checkOutTime}</p>
+        `;
+      } else {
+        // Handle no data case
+        attendanceDetails.innerHTML = `<p>No attendance data found for User ID: ${userId}</p>`;
+      }
+    });
+  </script>
+</body>
+
+</html>

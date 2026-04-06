@@ -1,0 +1,70 @@
+<!-- students.html -->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>Students List</title>
+  <meta charset="UTF-8">
+  <script src="https://www.gstatic.com/firebasejs/5.5.5/firebase.js"></script>
+  <script>
+    // Firebase Configuration
+    var config = {
+      apiKey: "AIzaSyCaW9DYy5-7xTJFKvwQUpRqBmk43DBCFb8",
+      authDomain: "mqtt-585b9.firebaseapp.com",
+      databaseURL: "https://mqtt-585b9-default-rtdb.firebaseio.com",
+      projectId: "mqtt-585b9",
+      storageBucket: "mqtt-585b9.firebasestorage.app",
+      messagingSenderId: "730753776790",
+      appId: "1:730753776790:web:c30da009b0208d3c3016b7",
+      measurementId: "G-BN1RVBGE1Y"
+    };
+    firebase.initializeApp(config);
+  </script>
+  <link href="style.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css">
+</head>
+
+<body>
+  <div class="container mt-4">
+    <div class="card">
+      <div class="card-header">
+        <h4>Students List</h4>
+      </div>
+      <div class="card-body">
+        <ul id="studentsList" class="list-group">
+          <li class="list-group-item">Loading...</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Reference to Firebase database
+    const databaseRef = firebase.database().ref('/users');
+
+    // Listen for data updates in the "users" node
+    databaseRef.on('value', (snapshot) => {
+      const data = snapshot.val();
+      const studentsList = document.getElementById('studentsList');
+
+      // Clear the list first
+      studentsList.innerHTML = '';
+
+      if (data) {
+        // Iterate through users and populate the list
+        Object.keys(data).forEach((userId) => {
+          // Create a clickable list item for each student
+          const listItem = document.createElement('li');
+          listItem.classList.add('list-group-item');
+          listItem.innerHTML = `<a href="details.html?id=${userId}">${userId}</a>`;
+          studentsList.appendChild(listItem);
+        });
+      } else {
+        // Handle no data case
+        studentsList.innerHTML = '<li class="list-group-item">No data available</li>';
+      }
+    });
+  </script>
+</body>
+
+</html>
